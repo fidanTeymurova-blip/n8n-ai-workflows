@@ -1,0 +1,71 @@
+{
+  "name": "Customer Support AI Agent - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f2bcd519-6923-482a-93da-bc93e85640cf",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "-5578733710",
+        "text": "=An n8n workflow execution failed.\nWorkflow: {{ String($json.workflow?.name || 'unknown').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\nFailed node: {{ String($json.execution?.lastNodeExecuted || $json.trigger?.error?.node?.name || 'trigger').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\nExecution: {{ String($json.execution?.url || 'not saved (trigger error)').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\nReview the execution in n8n. Error text and customer payload are intentionally omitted from Telegram.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "9e4ba971-5432-4193-853c-942787a8d70b",
+      "name": "Telegram Alert",
+      "webhookId": "34a96ee9-dfef-476d-8764-86005fae4b9c",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "mEPIXTiNDs2ZOWzp",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "db87cb32-94b5-414c-95e2-95ff9153a163",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6894eac63f1c4afedf4657ff178b7eb39c29d153ee3ad4b49c3b7da28e7039cb"
+  },
+  "nodeGroups": [],
+  "id": "5h3H8cTkKj0wm31P",
+  "tags": []
+}

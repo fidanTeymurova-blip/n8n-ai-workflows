@@ -1,0 +1,238 @@
+{
+  "name": "03-knowledge-base-ingestion.json",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3e16a782-0b07-4a8e-a48e-b7093300b965",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const DOCUMENTS = [];\r\n\r\n// Add only approved internal policy text. Required fields: source, version, category, approved, content.\r\nconst approved = DOCUMENTS\r\n  .filter(d => d.approved === true && d.source && d.version && d.category && typeof d.content === 'string' && d.content.trim())\r\n  .map(d => ({ json: { source: d.source, version: d.version, category: d.category, content: d.content.trim() } }));\nif (!approved.length) throw new Error('No approved policies in DOCUMENTS. Knowledge base was not changed.');\nreturn approved;"
+      },
+      "id": "4f279915-e33d-4c6f-8320-9cff85b7692a",
+      "name": "Approved Policies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.content }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.source }}"
+              },
+              {
+                "name": "version",
+                "value": "={{ $json.version }}"
+              },
+              {
+                "name": "category",
+                "value": "={{ $json.category }}"
+              },
+              {
+                "name": "approved",
+                "value": "true"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d444725c-51fd-4892-919a-0a3094a87d9a",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        224
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "562e3c7a-0da4-4e40-96f2-957d86f55849",
+      "name": "Google Gemini Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        784,
+        224
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "oqhXqcdIh4CwBDCM",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "customer_support",
+          "mode": "list",
+          "cachedResultName": "customer_support"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "f34fec4b-b86f-4a3d-9780-2af30e7de533",
+      "name": "Supabase Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        944,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "umDi6M05vVGpZUTm",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "customer_support",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "gt",
+              "keyValue": "0"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "42bdcc41-6c22-4452-927c-21e5f8c2b2b2",
+      "name": "Clear Old Policies",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "umDi6M05vVGpZUTm",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Approved Policies').all().map(i => ({ json: i.json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        0
+      ],
+      "id": "ab6d4e20-e2c3-4f5c-b871-37c71e3a5cdd",
+      "name": "Restore Policies",
+      "executeOnce": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Approved Policies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved Policies": {
+      "main": [
+        [
+          {
+            "node": "Clear Old Policies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Old Policies": {
+      "main": [
+        [
+          {
+            "node": "Restore Policies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Policies": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "575d843b-20a6-40e7-95cc-0423b343add4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6894eac63f1c4afedf4657ff178b7eb39c29d153ee3ad4b49c3b7da28e7039cb"
+  },
+  "nodeGroups": [],
+  "id": "vvnJBqymKN8C99Yr",
+  "tags": []
+}

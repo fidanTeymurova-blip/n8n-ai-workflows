@@ -1,0 +1,124 @@
+{
+  "name": "04-manual-test.json",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "791e1e11-7709-440c-a8c0-e01dfd07d907",
+      "name": "Run Test"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "filters": {
+          "q": "subject:TEST"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "cc23c783-9e88-4e95-8ab6-bedeca143afa",
+      "name": "Find Latest Test Email",
+      "alwaysOutputData": false,
+      "webhookId": "abd2781e-b3b2-43d8-aa8a-fe3158833b09",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mlaYa5p7PHXBjwkI",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "F0mo4SrBqFZ3N822",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/F0mo4SrBqFZ3N822",
+          "cachedResultName": "Support - 01 Email Processor"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        0
+      ],
+      "id": "b38514e9-4edd-4a10-bee7-99f607409da8",
+      "name": "Process Email"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run Test": {
+      "main": [
+        [
+          {
+            "node": "Find Latest Test Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Latest Test Email": {
+      "main": [
+        [
+          {
+            "node": "Process Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a41dff6d-d35a-433f-b471-6e1fc6d2a52a",
+  "meta": {
+    "instanceId": "6894eac63f1c4afedf4657ff178b7eb39c29d153ee3ad4b49c3b7da28e7039cb"
+  },
+  "nodeGroups": [],
+  "id": "CdtTSUMz6gBjWDnJ",
+  "tags": []
+}

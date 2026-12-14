@@ -1,0 +1,9 @@
+[
+  {
+    "source": "REPLACE_WITH_APPROVED_POLICY_NAME",
+    "version": "YYYY-MM-DD",
+    "category": "shipping | returns | warranty | payments | account",
+    "approved": false,
+    "content": "Paste the exact approved company policy text here. Remove this placeholder before setting approved to true."
+  }
+]
