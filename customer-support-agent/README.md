@@ -6,7 +6,11 @@ An AI-powered customer support automation system built with \*\*n8n, Google Gemi
 
 
 
-The system automatically processes incoming customer emails, retrieves relevant information from an approved knowledge base, generates response drafts, validates AI-generated answers, and requests human approval before sending replies.
+The system automates incoming customer email processing, retrieves relevant information from an approved knowledge base, generates and validates AI response drafts, and requires human approval before sending replies.
+
+
+
+\---
 
 
 
@@ -14,7 +18,7 @@ The system automatically processes incoming customer emails, retrieves relevant 
 
 
 
-Customer support teams handle repetitive questions every day. This project automates parts of the support process while keeping human reviewers in control of outgoing replies.
+Customer support teams handle repetitive questions every day. This project automates key support operations while keeping human reviewers in control of outgoing communications.
 
 
 
@@ -22,121 +26,77 @@ Customer support teams handle repetitive questions every day. This project autom
 
 
 
-\- Automatically receive customer emails through Gmail.
+\- Automated customer email intake through Gmail.
 
-\- Classify incoming messages.
+\- AI-powered email classification.
 
-\- Retrieve relevant company policies using Retrieval-Augmented Generation (RAG).
+\- Retrieval-Augmented Generation (RAG) using an approved knowledge base.
 
-\- Generate response drafts with Google Gemini.
+\- Context-aware response generation with Google Gemini.
 
-\- Validate generated answers against approved knowledge sources.
+\- AI response validation against approved knowledge sources.
 
-\- Detect and mask payment card information before AI processing.
+\- Sensitive payment card data detection and masking.
 
-\- Escalate questions when reliable information is unavailable.
+\- Escalation of unsupported or uncertain requests.
 
-\- Request human approval through Telegram.
+\- Telegram-based human approval.
 
-\- Send approved replies through Gmail.
+\- Gmail reply delivery after approval.
 
-\- Prevent duplicate email processing.
+\- Duplicate email detection and prevention.
 
-\- Send workflow error notifications through Telegram.
-
-
-
-\## Architecture
+\- Automated error notifications through Telegram.
 
 
 
-```text
-
-Customer Email
-
-&#x20;     |
-
-&#x20;     v
-
-Gmail Trigger (n8n)
-
-&#x20;     |
-
-&#x20;     v
-
-Email Processing
-
-&#x20;     |
-
-&#x20;     v
-
-Sensitive Data Detection
-
-&#x20;     |
-
-&#x20;     v
-
-Email Classification
-
-&#x20;     |
-
-&#x20;     v
-
-Supabase Knowledge Base
-
-&#x20;     |
-
-&#x20;     v
-
-Vector Search (RAG)
-
-&#x20;     |
-
-&#x20;     v
-
-Google Gemini
-
-&#x20;     |
-
-&#x20;     v
-
-Answer Validation
-
-&#x20;     |
-
-&#x20;     v
-
-Telegram Human Approval
-
-&#x20;     |
-
-&#x20;     +------ Reject
-
-&#x20;     |          |
-
-&#x20;     |          v
-
-&#x20;     |     Save Draft
-
-&#x20;     |
-
-&#x20;     +------ Approve
-
-&#x20;                |
-
-&#x20;                v
-
-&#x20;            Gmail Reply
-
-```
+\---
 
 
 
-Promotional emails, sensitive-data cases, and questions without reliable knowledge base matches follow separate handling paths.
+\## System Architecture
 
 
 
-\## Technologies Used
+The architecture illustrates the main processing pipeline, knowledge retrieval, human approval, and error-handling components.
+
+
+
+!\[System Architecture](docs/architecture.png)
+
+
+
+\### Processing Flow
+
+
+
+1\. Gmail receives an incoming customer email.
+
+2\. n8n processes and classifies the message.
+
+3\. Sensitive information is detected and masked.
+
+4\. Relevant knowledge is retrieved from Supabase using pgvector.
+
+5\. Google Gemini generates a response draft.
+
+6\. The generated answer is checked against available knowledge.
+
+7\. A human reviewer receives the draft through Telegram.
+
+8\. Approved replies are sent through Gmail; rejected replies are not sent.
+
+
+
+Promotional emails, sensitive-data cases, duplicate messages, and requests without reliable knowledge base matches follow separate handling paths.
+
+
+
+\---
+
+
+
+\## Technology Stack
 
 
 
@@ -164,7 +124,11 @@ Promotional emails, sensitive-data cases, and questions without reliable knowled
 
 
 
-\## Main Features
+\---
+
+
+
+\## Core Features
 
 
 
@@ -180,11 +144,11 @@ Gmail Trigger detects incoming customer emails and starts the automation workflo
 
 
 
-The system searches an approved knowledge base using semantic similarity search before generating a response.
+The system retrieves relevant information from an approved knowledge base using semantic similarity search before generating a response.
 
 
 
-This helps ground AI-generated answers in available company policy information.
+This grounds AI-generated answers in available company policy information and helps reduce unsupported responses.
 
 
 
@@ -196,13 +160,13 @@ AI-generated replies are not sent without human approval.
 
 
 
-A reviewer receives a notification through Telegram.
+A reviewer receives a Telegram notification with the generated response.
 
 
 
-\- \*\*Approve:\*\* the reply is sent through Gmail.
+\- \*\*Approve:\*\* The reply is sent through Gmail.
 
-\- \*\*Reject:\*\* the reply is not sent; the draft is retained according to the workflow's rejection handling.
+\- \*\*Reject:\*\* The reply is not sent and is handled according to the workflow's rejection logic.
 
 
 
@@ -226,7 +190,7 @@ The system checks whether relevant and reliable information is available in the 
 
 
 
-If the required information is missing, the case is escalated instead of generating unsupported claims or promises.
+If the required information is missing, the request is escalated instead of generating unsupported claims or promises.
 
 
 
@@ -238,11 +202,67 @@ Supabase stores processed email identifiers to help prevent duplicate processing
 
 
 
-\### 7. Error Handling
+\### 7. Error Handling and Notifications
 
 
 
-A separate error workflow sends Telegram notifications when the main processing workflow fails.
+A separate error-handling workflow sends Telegram notifications when the main processing workflow encounters an error.
+
+
+
+\---
+
+
+
+\## Workflow Screenshots
+
+
+
+The following screenshots show the individual n8n workflows used in the project.
+
+
+
+\### 1. Email Intake
+
+
+
+!\[Email Intake Workflow](docs/workflow-screenshots/01-email-intake.png)
+
+
+
+\### 2. Customer Support Agent
+
+
+
+!\[Customer Support Agent Workflow](docs/workflow-screenshots/02-customer-support-agent.png)
+
+
+
+\### 3. Error Handler
+
+
+
+!\[Error Handler Workflow](docs/workflow-screenshots/03-error-handler.png)
+
+
+
+\### 4. Knowledge Base Ingestion
+
+
+
+!\[Knowledge Base Ingestion Workflow](docs/workflow-screenshots/04-knowledge-base-ingestion.png)
+
+
+
+\### 5. Manual Testing
+
+
+
+!\[Manual Test Workflow](docs/workflow-screenshots/05-manual-test.png)
+
+
+
+\---
 
 
 
@@ -256,13 +276,17 @@ A separate error workflow sends Telegram notifications when the main processing 
 
 | `00-email-intake.json` | Receives incoming emails from Gmail |
 
-| `01-customer-support-agent.json` | Processes, classifies, retrieves information, and generates responses |
+| `01-customer-support-agent.json` | Classifies, processes, retrieves information, and generates responses |
 
 | `02-error-handler.json` | Reports workflow failures |
 
 | `03-knowledge-base-ingestion.json` | Adds approved documents to the vector database |
 
 | `04-manual-test.json` | Supports manual testing of email processing |
+
+
+
+\---
 
 
 
@@ -304,6 +328,10 @@ The project was tested using fictional NovaMart customer support scenarios and t
 
 
 
+\---
+
+
+
 \## Project Safety Rules
 
 
@@ -322,6 +350,10 @@ The project was tested using fictional NovaMart customer support scenarios and t
 
 
 
+\---
+
+
+
 \## Repository Structure
 
 
@@ -329,6 +361,24 @@ The project was tested using fictional NovaMart customer support scenarios and t
 ```text
 
 customer-support-agent/
+
+│
+
+├── docs/
+
+│   ├── architecture.png
+
+│   └── workflow-screenshots/
+
+│       ├── 01-email-intake.png
+
+│       ├── 02-customer-support-agent.png
+
+│       ├── 03-error-handler.png
+
+│       ├── 04-knowledge-base-ingestion.png
+
+│       └── 05-manual-test.png
 
 │
 
@@ -368,6 +418,10 @@ customer-support-agent/
 
 
 
+\---
+
+
+
 \## Setup Overview
 
 
@@ -396,6 +450,10 @@ customer-support-agent/
 
 
 
+\---
+
+
+
 \## Security Notes
 
 
@@ -412,11 +470,15 @@ customer-support-agent/
 
 
 
+\---
+
+
+
 \## Future Improvements
 
 
 
-\- Add a customer support analytics dashboard.
+\- Build a customer support analytics dashboard.
 
 \- Expand automated evaluation scenarios.
 
@@ -427,6 +489,10 @@ customer-support-agent/
 \- Improve audit logs and operational monitoring.
 
 \- Perform load and security testing before production deployment.
+
+
+
+\---
 
 
 
